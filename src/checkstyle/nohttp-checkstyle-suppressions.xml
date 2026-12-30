@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+        "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+        "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<suppressions>
+    <suppress files="node_modules[\\/].*" checks=".*"/>
+    <suppress files="node[\\/].*" checks=".*"/>
+    <suppress files="build[\\/].*" checks=".*"/>
+    <suppress files="target[\\/].*" checks=".*"/>
+    <suppress files="\.gradle[\\/].*" checks=".*"/>
+    <suppress files="LICENSE" checks="NoHttp"/>
+    <suppress files="package-lock\.json" checks="NoHttp"/>
+    <suppress files=".+\.(jar|git|ico|p12|gif|jks|jpg|png|svg|eot|ttf|woff|woff2|log)" checks="NoHttp"/>
+</suppressions>

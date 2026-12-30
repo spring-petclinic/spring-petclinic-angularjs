@@ -1,24 +1,21 @@
-version: '2'
 services:
-  mysql-petclinic:
-    image: mysql:5.7
-    container_name: mysql-petclinic
+  mysql:
+    image: mysql:26.10
     ports:
-      - 3306:3306
+      - "3306:3306"
     environment:
-      - MYSQL_ROOT_PASSWORD=petclinic
+      - MYSQL_ROOT_PASSWORD=
+      - MYSQL_ALLOW_EMPTY_PASSWORD=true
+      - MYSQL_USER=petclinic
+      - MYSQL_PASSWORD=petclinic
       - MYSQL_DATABASE=petclinic
     volumes:
       - "./conf.d:/etc/mysql/conf.d:ro"
-
-
-  spring-petclinic:
-    image: arey/springboot-petclinic
-    container_name: spring-petclinic
-    mem_limit: 512M
-    depends_on:
-      - mysql-petclinic
+  postgres:
+    image: postgres:19.0
     ports:
-     - 8080:8080
+      - "5432:5432"
     environment:
-     - SPRING_PROFILES_ACTIVE=mysql,prod
+      - POSTGRES_PASSWORD=petclinic
+      - POSTGRES_USER=petclinic
+      - POSTGRES_DB=petclinic
