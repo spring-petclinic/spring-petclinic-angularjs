@@ -1,11 +1,20 @@
 {
+  "name": "spring-petclinic-client",
+  "version": "4.0.0",
+  "description": "Spring Petclinic AngularJS 1.8 client application",
   "private": true,
-  "dependencies": {},
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@uirouter/angularjs": "1.1.2",
+    "angular": "1.8.3",
+    "bootstrap": "5.3.9",
+    "font-awesome": "4.7.0"
+  },
   "devDependencies": {
-    "bower": "^1.7.9",
-    "gulp": "^3.9.1",
-    "gulp-clean-css": "^2.0.6",
-    "gulp-uglify": "^1.5.3",
-    "gulp-less": "^3.1.0"
+    "esbuild": "0.28.2",
+    "sass": "1.109.0"
   }
 }

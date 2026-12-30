@@ -1,43 +1,41 @@
 <h2>Pet</h2>
 
-<form class="form-horizontal" ng-submit="$ctrl.submit()">
-    <div class="form-group">
-        <label class="col-sm-2 control-label">Owner</label>
+<form name="petForm" ng-submit="$ctrl.submit()">
+    <div class="row mb-3">
+        <label class="col-sm-2 col-form-label">Owner</label>
         <div class="col-sm-6">
-            <p class="form-control-static">{{$ctrl.pet.owner}}</p>
+            <p class="form-control-plaintext">{{$ctrl.pet.owner}}</p>
         </div>
     </div>
 
-    <div class="form-group">
-        <label class="col-sm-2 control-label">Name </label>
+    <div class="row mb-3">
+        <label class="col-sm-2 col-form-label" for="petName">Name</label>
         <div class="col-sm-6">
-            <input class="form-control col-sm-4" ng-model="$ctrl.pet.name" name="name" required type="text"/>
-            <span ng-show="petForm.name.$error.required" class="help-inline">Name is required.</span>
+            <input id="petName" class="form-control" ng-model="$ctrl.pet.name" name="name" maxlength="30" required type="text"/>
+            <span ng-show="petForm.name.$touched && petForm.name.$error.required" class="text-danger small">Name is required.</span>
         </div>
     </div>
 
-    <div class="form-group">
-        <label class="col-sm-2 control-label">Birth date</label>
+    <div class="row mb-3">
+        <label class="col-sm-2 col-form-label" for="birthDate">Birth date</label>
         <div class="col-sm-6">
-            <input class="form-control" ng-model="$ctrl.pet.birthDate" required type="date"/>
-            <span ng-show="petForm.name.$error.required" class="help-inline"> birth date is required.</span>
+            <input id="birthDate" class="form-control" ng-model="$ctrl.pet.birthDate" name="birthDate" required type="date"/>
+            <span ng-show="petForm.birthDate.$touched && petForm.birthDate.$error.required" class="text-danger small">Birth date is required.</span>
         </div>
     </div>
 
-    <div class="form-group">
-        <label class="col-sm-2 control-label">Type</label>
+    <div class="row mb-3">
+        <label class="col-sm-2 col-form-label" for="petType">Type</label>
         <div class="col-sm-6">
-            <select class="form-control" ng-model="$ctrl.petTypeId">
+            <select id="petType" class="form-select" ng-model="$ctrl.petTypeId">
                 <option ng-repeat="t in $ctrl.types track by t.id" value="{{t.id}}">{{t.name}}</option>
             </select>
         </div>
     </div>
 
-    <div class="form-group">
-        <div class="col-sm-6 col-sm-offset-2">
-            <button class="btn btn-default" type="submit">
-                Submit
-            </button>
+    <div class="row mb-3">
+        <div class="col-sm-6 offset-sm-2">
+            <button class="btn btn-primary" type="submit">Submit</button>
         </div>
     </div>
 </form>

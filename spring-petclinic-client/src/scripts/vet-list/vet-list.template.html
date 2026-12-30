@@ -6,10 +6,13 @@
         <th>Specialties</th>
     </tr>
     </thead>
-
-    <tr ng-repeat="vet in $ctrl.vetList">
+    <tbody>
+    <tr ng-repeat="vet in $ctrl.vetList track by vet.id">
         <td>{{vet.firstName}} {{vet.lastName}}</td>
-        <td><span ng-repeat="specialty in vet.specialties">{{specialty.name + ' '}}</span></td>
-
+        <td>
+            <span ng-repeat="specialty in vet.specialties track by specialty.id">{{specialty.name}}{{$last ? '' : ' '}}</span>
+            <span ng-if="!vet.specialties || vet.specialties.length === 0">none</span>
+        </td>
     </tr>
+    </tbody>
 </table>

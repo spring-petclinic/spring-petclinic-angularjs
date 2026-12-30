@@ -1,38 +1,37 @@
 <h2>Owner</h2>
-<form ng-submit="$ctrl.submitOwnerForm()" style="max-width: 25em;">
-    <div class="form-group">
-        <label>First name</label>
-        <input class="form-control" ng-model="$ctrl.owner.firstName" name="firstName" required/>
-        <span ng-show="ownerForm.firstName.$error.required" class="help-block">First name is required.</span>
+<form name="ownerForm" ng-submit="$ctrl.submitOwnerForm()" style="max-width: 28em;">
+    <div class="mb-3">
+        <label class="form-label" for="firstName">First name</label>
+        <input id="firstName" class="form-control" ng-model="$ctrl.owner.firstName" name="firstName" maxlength="30" required/>
+        <span ng-show="ownerForm.firstName.$touched && ownerForm.firstName.$error.required" class="text-danger small">First name is required.</span>
     </div>
 
-    <div class="form-group">
-        <label>Last name</label>
-        <input class="form-control" ng-model="$ctrl.owner.lastName" name="lastName" required/>
-        <span ng-show="ownerForm.lastName.$error.required" class="help-block">Last name is required.</span>
+    <div class="mb-3">
+        <label class="form-label" for="lastName">Last name</label>
+        <input id="lastName" class="form-control" ng-model="$ctrl.owner.lastName" name="lastName" maxlength="30" required/>
+        <span ng-show="ownerForm.lastName.$touched && ownerForm.lastName.$error.required" class="text-danger small">Last name is required.</span>
     </div>
 
-
-    <div class="form-group">
-        <label>Address</label>
-        <input class="form-control" ng-model="$ctrl.owner.address" name="address" required/>
-        <span ng-show="ownerForm.address.$error.required" class="help-block">Address is required.</span>
+    <div class="mb-3">
+        <label class="form-label" for="address">Address</label>
+        <input id="address" class="form-control" ng-model="$ctrl.owner.address" name="address" maxlength="255" required/>
+        <span ng-show="ownerForm.address.$touched && ownerForm.address.$error.required" class="text-danger small">Address is required.</span>
     </div>
 
-    <div class="form-group">
-        <label>City</label>
-        <input class="form-control" ng-model="$ctrl.owner.city" name="city" required/>
-        <span ng-show="ownerForm.city.$error.required" class="help-block">City is required.</span>
+    <div class="mb-3">
+        <label class="form-label" for="city">City</label>
+        <input id="city" class="form-control" ng-model="$ctrl.owner.city" name="city" maxlength="80" required/>
+        <span ng-show="ownerForm.city.$touched && ownerForm.city.$error.required" class="text-danger small">City is required.</span>
     </div>
-    
-    <div class="form-group">
-        <label>Telephone</label>
-        <input class="form-control" ng-model="$ctrl.owner.telephone" name="telephone" required/>
-        <span ng-show="ownerForm.telephone.$error.required" class="help-block">Telephone is required.</span>
+
+    <div class="mb-3">
+        <label class="form-label" for="telephone">Telephone</label>
+        <input id="telephone" class="form-control" ng-model="$ctrl.owner.telephone" name="telephone" pattern="[0-9]{10}" maxlength="10" required/>
+        <span ng-show="ownerForm.telephone.$touched && ownerForm.telephone.$error.required" class="text-danger small">Telephone is required.</span>
+        <span ng-show="ownerForm.telephone.$touched && ownerForm.telephone.$error.pattern" class="text-danger small">Telephone must be a 10-digit number.</span>
     </div>
-    
-    <div class="form-group">
-        <button class="btn btn-default" type="submit">Submit</button>
+
+    <div class="mb-3">
+        <button class="btn btn-primary" type="submit">Submit</button>
     </div>
 </form>
-
