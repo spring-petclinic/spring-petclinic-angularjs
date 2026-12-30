@@ -1,11 +1,11 @@
 /*
- * Copyright 2002-2013 the original author or authors.
+ * Copyright 2012-2025 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *      https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -15,23 +15,24 @@
  */
 package org.springframework.samples.petclinic.model;
 
-import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.OneToMany;
-import javax.persistence.Table;
-import javax.validation.constraints.Digits;
-import javax.validation.constraints.NotEmpty;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
-import org.springframework.beans.support.MutableSortDefinition;
-import org.springframework.beans.support.PropertyComparator;
 import org.springframework.core.style.ToStringCreator;
+import org.springframework.util.Assert;
 
 /**
  * Simple JavaBean domain object representing an owner.
@@ -40,26 +41,30 @@ import org.springframework.core.style.ToStringCreator;
  * @author Juergen Hoeller
  * @author Sam Brannen
  * @author Michael Isvy
+ * @author Oliver Drotbohm
+ * @author Wick Dynex
  */
 @Entity
 @Table(name = "owners")
 public class Owner extends Person {
+
     @Column(name = "address")
-    @NotEmpty
+    @NotBlank
+    @Size(max = 255)
     private String address;
 
     @Column(name = "city")
-    @NotEmpty
+    @NotBlank
+    @Size(max = 80)
     private String city;
 
     @Column(name = "telephone")
-    @NotEmpty
-    @Digits(fraction = 0, integer = 10)
+    @NotBlank
+    @Pattern(regexp = "\\d{10}", message = "{telephone.invalid}")
     private String telephone;
 
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "owner")
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "owner", fetch = FetchType.EAGER)
     private Set<Pet> pets;
-
 
     public String getAddress() {
         return this.address;
@@ -97,39 +102,46 @@ public class Owner extends Person {
     }
 
     public List<Pet> getPets() {
-        List<Pet> sortedPets = new ArrayList<>(getPetsInternal());
-        PropertyComparator.sort(sortedPets, new MutableSortDefinition("name", true, true));
-        return Collections.unmodifiableList(sortedPets);
+        return getPetsInternal().stream()
+            .sorted(Comparator.comparing(NamedEntity::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
+            .toList();
     }
 
     public void addPet(Pet pet) {
+        if (pet == null) {
+            return;
+        }
+        if (getPetsInternal().contains(pet)) {
+            return;
+        }
+        for (Pet existingPet : getPetsInternal()) {
+            if (!existingPet.isNew() && !pet.isNew() && Objects.equals(existingPet.getId(), pet.getId())) {
+                return;
+            }
+        }
         getPetsInternal().add(pet);
         pet.setOwner(this);
     }
 
     /**
      * Return the Pet with the given name, or null if none found for this Owner.
-     *
      * @param name to test
-     * @return true if pet name is already in use
+     * @return the Pet with the given name, or null if no such Pet exists for this Owner
      */
     public Pet getPet(String name) {
         return getPet(name, false);
     }
 
     /**
-     * Return the Pet with the given name, or null if none found for this Owner.
-     *
-     * @param name to test
-     * @return true if pet name is already in use
+     * Return the Pet with the given id, or null if none found for this Owner.
+     * @param id to test
+     * @return the Pet with the given id, or null if no such Pet exists for this Owner
      */
-    public Pet getPet(String name, boolean ignoreNew) {
-        name = name.toLowerCase();
+    public Pet getPet(Integer id) {
         for (Pet pet : getPetsInternal()) {
-            if (!ignoreNew || !pet.isNew()) {
-                String compName = pet.getName();
-                compName = compName.toLowerCase();
-                if (compName.equals(name)) {
+            if (!pet.isNew()) {
+                Integer compId = pet.getId();
+                if (Objects.equals(compId, id)) {
                     return pet;
                 }
             }
@@ -137,17 +149,50 @@ public class Owner extends Person {
         return null;
     }
 
+    /**
+     * Return the Pet with the given name, or null if none found for this Owner.
+     * @param name to test
+     * @param ignoreNew whether to ignore new pets (pets that are not saved yet)
+     * @return the Pet with the given name, or null if no such Pet exists for this Owner
+     */
+    public Pet getPet(String name, boolean ignoreNew) {
+        for (Pet pet : getPetsInternal()) {
+            String compName = pet.getName();
+            if (compName != null && compName.equalsIgnoreCase(name)) {
+                if (!ignoreNew || !pet.isNew()) {
+                    return pet;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Adds the given {@link Visit} to the {@link Pet} with the given identifier.
+     * @param petId the identifier of the {@link Pet}, must not be {@literal null}.
+     * @param visit the visit to add, must not be {@literal null}.
+     */
+    public void addVisit(Integer petId, Visit visit) {
+        Assert.notNull(petId, "Pet identifier must not be null!");
+        Assert.notNull(visit, "Visit must not be null!");
+
+        Pet pet = getPet(petId);
+        Assert.notNull(pet, "Invalid Pet identifier!");
+
+        pet.addVisit(visit);
+    }
+
     @Override
     public String toString() {
         return new ToStringCreator(this)
-
-                .append("id", this.getId())
-                .append("new", this.isNew())
-                .append("lastName", this.getLastName())
-                .append("firstName", this.getFirstName())
-                .append("address", this.address)
-                .append("city", this.city)
-                .append("telephone", this.telephone)
-                .toString();
+            .append("id", this.getId())
+            .append("new", this.isNew())
+            .append("lastName", this.getLastName())
+            .append("firstName", this.getFirstName())
+            .append("address", this.address)
+            .append("city", this.city)
+            .append("telephone", this.telephone)
+            .toString();
     }
+
 }
