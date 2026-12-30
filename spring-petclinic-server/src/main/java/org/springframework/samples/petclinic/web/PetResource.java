@@ -1,11 +1,11 @@
 /*
- * Copyright 2002-2013 the original author or authors.
+ * Copyright 2012-2025 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *      https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -15,20 +15,28 @@
  */
 package org.springframework.samples.petclinic.web;
 
+import java.time.LocalDate;
+import java.util.Collection;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.samples.petclinic.model.Owner;
 import org.springframework.samples.petclinic.model.Pet;
 import org.springframework.samples.petclinic.model.PetType;
 import org.springframework.samples.petclinic.service.ClinicService;
-import org.springframework.web.bind.annotation.*;
-
-import javax.validation.constraints.Size;
-
-import java.util.Collection;
-import java.util.Date;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * @author Juergen Hoeller
@@ -40,62 +48,79 @@ public class PetResource extends AbstractResourceController {
 
     private final ClinicService clinicService;
 
-    @Autowired
     public PetResource(ClinicService clinicService) {
         this.clinicService = clinicService;
     }
 
     @GetMapping("/petTypes")
-    Collection<PetType> getPetTypes() {
+    public Collection<PetType> getPetTypes() {
         return clinicService.findPetTypes();
     }
 
     @PostMapping("/owners/{ownerId}/pets")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void processCreationForm(
-            @RequestBody PetRequest petRequest,
+            @Valid @RequestBody PetRequest petRequest,
             @PathVariable("ownerId") int ownerId) {
 
-        Pet pet = new Pet();
         Owner owner = this.clinicService.findOwnerById(ownerId);
-        owner.addPet(pet);
+        if (owner == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Owner " + ownerId + " not found");
+        }
 
+        Pet pet = new Pet();
+        owner.addPet(pet);
         save(pet, petRequest);
     }
 
     @PutMapping("/owners/{ownerId}/pets/{petId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void processUpdateForm(@RequestBody PetRequest petRequest) {
-        save(clinicService.findPetById(petRequest.getId()), petRequest);
+    public void processUpdateForm(
+            @Valid @RequestBody PetRequest petRequest,
+            @PathVariable("petId") int petId) {
+        int id = petId > 0 ? petId : petRequest.getId();
+        Pet pet = clinicService.findPetById(id);
+        if (pet == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Pet " + id + " not found");
+        }
+        save(pet, petRequest);
     }
 
     private void save(Pet pet, PetRequest petRequest) {
-
         pet.setName(petRequest.getName());
         pet.setBirthDate(petRequest.getBirthDate());
 
-        for (PetType petType : clinicService.findPetTypes()) {
-            if (petType.getId() == petRequest.getTypeId()) {
-                pet.setType(petType);
-            }
-        }
+        PetType matchedType = clinicService.findPetTypes().stream()
+            .filter(petType -> petType.getId() != null && petType.getId() == petRequest.getTypeId())
+            .findFirst()
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Unknown pet type id: " + petRequest.getTypeId()));
+        pet.setType(matchedType);
 
         clinicService.savePet(pet);
     }
 
-    @GetMapping("/owners/*/pets/{petId}")
+    @GetMapping("/owners/{ownerId}/pets/{petId}")
     public PetDetails findPet(@PathVariable("petId") int petId) {
         Pet pet = this.clinicService.findPetById(petId);
+        if (pet == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Pet " + petId + " not found");
+        }
         return new PetDetails(pet);
     }
 
     static class PetRequest {
-        int id;
+
+        private int id;
+
         @JsonFormat(pattern = "yyyy-MM-dd")
-        Date birthDate;
-        @Size(min = 1)
-        String name;
-        int typeId;
+        private LocalDate birthDate;
+
+        @NotBlank
+        @Size(max = 30)
+        private String name;
+
+        private int typeId;
 
         public int getId() {
             return id;
@@ -105,11 +130,11 @@ public class PetResource extends AbstractResourceController {
             this.id = id;
         }
 
-        public Date getBirthDate() {
+        public LocalDate getBirthDate() {
             return birthDate;
         }
 
-        public void setBirthDate(Date birthDate) {
+        public void setBirthDate(LocalDate birthDate) {
             this.birthDate = birthDate;
         }
 
@@ -128,16 +153,22 @@ public class PetResource extends AbstractResourceController {
         public void setTypeId(int typeId) {
             this.typeId = typeId;
         }
+
     }
 
     static class PetDetails {
 
-        final int id;
-        final String name;
-        final String owner;
+        private final int id;
+
+        private final String name;
+
+        private final String owner;
+
         @DateTimeFormat(pattern = "yyyy-MM-dd")
-        final Date birthDate;
-        final PetType type;
+        @JsonFormat(pattern = "yyyy-MM-dd")
+        private final LocalDate birthDate;
+
+        private final PetType type;
 
         PetDetails(Pet pet) {
             this.id = pet.getId();
@@ -159,13 +190,14 @@ public class PetResource extends AbstractResourceController {
             return owner;
         }
 
-        public Date getBirthDate() {
+        public LocalDate getBirthDate() {
             return birthDate;
         }
 
         public PetType getType() {
             return type;
         }
+
     }
 
 }

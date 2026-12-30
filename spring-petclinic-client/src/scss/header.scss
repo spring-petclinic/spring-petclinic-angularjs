@@ -71,3 +71,21 @@
   }
 
 }
+
+.navbar .dropdown-menu {
+  background-color: #34302d;
+  border-color: #6db33f;
+
+  li > a.dropdown-item {
+    color: #f1f1f1;
+    padding: 10px 18px;
+    text-transform: uppercase;
+
+    &:hover,
+    &:focus {
+      color: #ffffff;
+      background-color: #6db33f;
+    }
+  }
+}
+

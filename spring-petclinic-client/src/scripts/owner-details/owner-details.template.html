@@ -1,6 +1,7 @@
 <h2>Owner Information</h2>
 
 <table class="table table-striped">
+    <tbody>
     <tr>
         <th class="col-sm-3">Name</th>
         <td><b>{{$ctrl.owner.firstName}} {{$ctrl.owner.lastName}}</b></td>
@@ -17,40 +18,41 @@
         <th>Telephone</th>
         <td>{{$ctrl.owner.telephone}}</td>
     </tr>
-    <tr>
-        <td>
-            <a class="btn btn-default" ui-sref="ownerEdit({ownerId: $ctrl.owner.id})">Edit Owner</a>
-        </td>
-        <td>
-            <a ui-sref="petNew({ownerId: $ctrl.owner.id})" class="btn btn-default">Add New Pet</a>
-        </td>
-    </tr>
+    </tbody>
 </table>
 
+<a class="btn btn-primary me-2" ui-sref="ownerEdit({ownerId: $ctrl.owner.id})">Edit Owner</a>
+<a class="btn btn-primary" ui-sref="petNew({ownerId: $ctrl.owner.id})">Add New Pet</a>
+
+<br/>
+<br/>
+<br/>
 <h2>Pets and Visits</h2>
 
 <table class="table table-striped">
+    <tbody>
     <tr ng-repeat="pet in $ctrl.owner.pets track by pet.id">
-        <td valign="top">
-            <dl class="dl-horizontal">
-                <dt>Name</dt>
-                <dd><a ui-sref="petEdit({ownerId: $ctrl.owner.id, petId: pet.id})">{{pet.name}}</a></dd>
-                <dt>Birth Date</dt>
-                <dd>{{pet.birthDate | date:'yyyy MMM dd'}}</dd>
-                <dt>Type</dt>
-                <dd>{{pet.type.name}}</dd>
+        <td class="align-top">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Name</dt>
+                <dd class="col-sm-8"><a ui-sref="petEdit({ownerId: $ctrl.owner.id, petId: pet.id})">{{pet.name}}</a></dd>
+                <dt class="col-sm-4">Birth Date</dt>
+                <dd class="col-sm-8">{{pet.birthDate}}</dd>
+                <dt class="col-sm-4">Type</dt>
+                <dd class="col-sm-8">{{pet.type.name}}</dd>
             </dl>
         </td>
-        <td valign="top">
-            <table class="table-condensed">
+        <td class="align-top">
+            <table class="table table-sm mb-0">
                 <thead>
                 <tr>
                     <th>Visit Date</th>
                     <th>Description</th>
                 </tr>
                 </thead>
+                <tbody>
                 <tr ng-repeat="visit in pet.visits track by visit.id">
-                    <td>{{visit.date | date:'yyyy MMM dd'}}</td>
+                    <td>{{visit.date}}</td>
                     <td>{{visit.description}}</td>
                 </tr>
                 <tr>
@@ -61,10 +63,9 @@
                         <a ui-sref="visits({ownerId: $ctrl.owner.id, petId: pet.id})">Add Visit</a>
                     </td>
                 </tr>
+                </tbody>
             </table>
         </td>
     </tr>
+    </tbody>
 </table>
-
-
-

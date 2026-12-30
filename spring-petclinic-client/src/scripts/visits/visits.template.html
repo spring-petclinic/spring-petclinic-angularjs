@@ -1,27 +1,33 @@
 <h2>Visits</h2>
 
-<form ng-submit="$ctrl.submit()">
-
-    <div class="form-group">
-        <label>Date</label>
-        <input type="date" class="form-control" ng-model='$ctrl.date'/>
+<form name="visitForm" ng-submit="$ctrl.submit()" style="max-width: 32em;">
+    <div class="mb-3">
+        <label class="form-label" for="visitDate">Date</label>
+        <input id="visitDate" type="date" class="form-control" ng-model="$ctrl.date" required/>
     </div>
 
-    <div class="form-group">
-        <label>Description</label>
-        <textarea class="form-control" ng-model="$ctrl.desc" style="resize:vertical;" required></textarea>
+    <div class="mb-3">
+        <label class="form-label" for="visitDescription">Description</label>
+        <textarea id="visitDescription" class="form-control" ng-model="$ctrl.desc" maxlength="255" style="resize:vertical;" required></textarea>
     </div>
 
-    <div class="form-group">
-        <button class="btn btn-default" type="submit">Add New Visit</button>
+    <div class="mb-3">
+        <button class="btn btn-primary" type="submit">Add New Visit</button>
     </div>
-
 </form>
 
-<h3>Previous Visits</h3>
-<table class="table">
+<h3 class="mt-4">Previous Visits</h3>
+<table class="table table-striped">
+    <thead>
+    <tr>
+        <th class="col-sm-2">Date</th>
+        <th>Description</th>
+    </tr>
+    </thead>
+    <tbody>
     <tr ng-repeat="v in $ctrl.visits">
-        <td class="col-sm-2">{{v.date}}</td>
+        <td>{{v.date}}</td>
         <td style="white-space: pre-line">{{v.description}}</td>
     </tr>
+    </tbody>
 </table>
